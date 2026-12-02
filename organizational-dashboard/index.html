@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizational Management Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .tab-active { border-bottom: 3px solid #3b82f6; color: #3b82f6; font-weight: 600; }
+    .status-btn { transition: all 0.15s ease; }
+    .status-btn:hover { opacity: 0.85; }
+    .progress-bar-fill { transition: width 0.4s ease; }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    select:focus, input:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
+    .hero-banner { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); }
+    .ring-track { fill: none; stroke: rgba(255,255,255,0.25); stroke-width: 8; }
+    .ring-fill  { fill: none; stroke: #ffffff; stroke-width: 8; stroke-linecap: round;
+                  transform: rotate(-90deg); transform-origin: 50% 50%;
+                  transition: stroke-dashoffset 0.6s ease; }
+    .stat-card  { transition: transform 0.15s ease; }
+    .stat-card:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold text-gray-800">📘 Organizational Management</h1>
+        <p class="text-xs text-gray-500">Semester 5 &nbsp;·&nbsp; <span id="header-lecturer">—</span></p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-gray-400">Progress Keseluruhan</p>
+        <p class="text-xl font-bold text-blue-600" id="header-progress">0%</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-4xl mx-auto px-4 flex gap-6 border-t border-gray-100">
+      <button onclick="showTab('overview')" id="btn-overview"
+        class="tab-btn py-3 text-sm text-gray-500 border-b-2 border-transparent cursor-pointer tab-active">
+        🏠 Overview
+      </button>
+      <button onclick="showTab('syllabus')" id="btn-syllabus"
+        class="tab-btn py-3 text-sm text-gray-500 border-b-2 border-transparent cursor-pointer">
+        📋 Syllabus Tracker
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+
+    <!-- ==============================
+         FEATURE 1: OVERVIEW PANEL
+    ============================== -->
+    <section id="tab-overview" class="tab-content fade-in">
+
+      <!-- ── HERO BANNER ── -->
+      <div class="hero-banner rounded-2xl p-6 mb-5 text-white shadow-lg">
+        <div class="flex items-start justify-between gap-4">
+
+          <!-- Kiri: identiti kursus -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-3xl">🎓</span>
+              <span class="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full tracking-wide" id="view-code">DPB50213</span>
+            </div>
+            <h2 class="text-xl font-bold leading-snug mb-1" id="view-name">Organizational Management</h2>
+            <div id="info-view" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">
+              <span>👤 <span id="view-lecturer">-</span></span>
+              <span>🗓 <span id="view-semester">Semester 5</span></span>
+              <span>📆 <span id="view-session">2024/2025</span></span>
+            </div>
+          </div>
+
+          <!-- Kanan: Progress Ring + Edit -->
+          <div class="flex flex-col items-center gap-2 shrink-0">
+            <div class="relative w-24 h-24">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle class="ring-track" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill" id="progress-ring-fill" cx="50" cy="50" r="40"
+                  stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-xl font-bold text-white leading-none" id="progress-text">0%</span>
+                <span class="text-xs text-white/70">selesai</span>
+              </div>
+            </div>
+            <button onclick="toggleEditInfo()" id="edit-btn"
+              class="text-xs bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg cursor-pointer transition-colors">
+              ✏️ Edit
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Form (hidden, dalam banner) -->
+        <div id="info-edit" class="hidden mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div>
+            <label class="text-xs text-white/70 block mb-1">Kod Subjek</label>
+            <input id="edit-code" type="text" class="w-full bg-white/10 border border-white/30 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/50 focus:bg-white/20" />
+          </div>
+          <div>
+            <label class="text-xs text-white/70 block mb-1">Nama Subjek</label>
+            <input id="edit-name" type="text" class="w-full bg-white/10 border border-white/30 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/50 focus:bg-white/20" />
+          </div>
+          <div>
+            <label class="text-xs text-white/70 block mb-1">Pensyarah</label>
+            <input id="edit-lecturer" type="text" class="w-full bg-white/10 border border-white/30 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/50 focus:bg-white/20" />
+          </div>
+          <div>
+            <label class="text-xs text-white/70 block mb-1">Semester</label>
+            <input id="edit-semester" type="text" class="w-full bg-white/10 border border-white/30 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/50 focus:bg-white/20" />
+          </div>
+          <div>
+            <label class="text-xs text-white/70 block mb-1">Sesi</label>
+            <input id="edit-session" type="text" class="w-full bg-white/10 border border-white/30 rounded-lg px-3 py-1.5 text-sm text-white placeholder-white/50 focus:bg-white/20" />
+          </div>
+          <div class="flex items-end">
+            <button onclick="saveInfo()" class="bg-white text-blue-600 font-semibold text-sm px-4 py-1.5 rounded-lg hover:bg-blue-50 cursor-pointer">
+              Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STAT CARDS ── -->
+      <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="stat-card bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 text-white shadow-md text-center">
+          <div class="text-2xl mb-1">📚</div>
+          <p class="text-3xl font-bold leading-none" id="stat-total">0</p>
+          <p class="text-xs text-blue-100 mt-1">Jumlah Topik</p>
+        </div>
+        <div class="stat-card bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl p-4 text-white shadow-md text-center">
+          <div class="text-2xl mb-1">✅</div>
+          <p class="text-3xl font-bold leading-none" id="stat-done">0</p>
+          <p class="text-xs text-green-100 mt-1">Selesai</p>
+        </div>
+        <div class="stat-card bg-gradient-to-br from-orange-400 to-orange-500 rounded-xl p-4 text-white shadow-md text-center">
+          <div class="text-2xl mb-1">🔄</div>
+          <p class="text-3xl font-bold leading-none" id="stat-inprogress">0</p>
+          <p class="text-xs text-orange-100 mt-1">Dalam Proses</p>
+        </div>
+      </div>
+
+      <!-- ── TARIKH PENTING ── -->
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-gray-800 flex items-center gap-2">
+            <span class="text-lg">📅</span> Tarikh Penting
+          </h2>
+          <button onclick="addDate()" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer transition-colors">
+            + Tambah
+          </button>
+        </div>
+
+        <div id="dates-list" class="space-y-3"></div>
+
+        <!-- Add Date Form (hidden) -->
+        <div id="add-date-form" class="hidden mt-4 bg-gray-50 rounded-xl p-4 border border-dashed border-gray-300">
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="text-xs text-gray-500 block mb-1 font-medium">Nama Event</label>
+              <input id="new-event-name" type="text" placeholder="cth: Final Exam"
+                class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 block mb-1 font-medium">Tarikh</label>
+              <input id="new-event-date" type="date"
+                class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 block mb-1 font-medium">Jenis</label>
+              <select id="new-event-type" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+                <option value="exam">📝 Exam</option>
+                <option value="assignment">📄 Assignment</option>
+                <option value="quiz">🧠 Quiz</option>
+                <option value="presentation">🎤 Presentation</option>
+                <option value="other">📌 Lain-lain</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveDate()" class="bg-blue-600 text-white text-sm px-4 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer">Simpan</button>
+            <button onclick="cancelAddDate()" class="bg-gray-200 text-gray-600 text-sm px-4 py-1.5 rounded-lg hover:bg-gray-300 cursor-pointer">Batal</button>
+          </div>
+        </div>
+
+        <p id="no-dates-msg" class="text-sm text-gray-400 text-center py-6">Tiada tarikh penting lagi. Tekan + Tambah.</p>
+      </div>
+    </section>
+
+    <!-- ==============================
+         FEATURE 2: SYLLABUS TRACKER
+    ============================== -->
+    <section id="tab-syllabus" class="tab-content fade-in hidden">
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-xl border border-gray-200 p-4 mb-5 flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="filterTopics('all')" id="filter-all"
+            class="filter-btn text-xs px-3 py-1.5 rounded-full bg-blue-600 text-white cursor-pointer">Semua</button>
+          <button onclick="filterTopics('belum')" id="filter-belum"
+            class="filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer">Belum Belajar</button>
+          <button onclick="filterTopics('proses')" id="filter-proses"
+            class="filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer">Dalam Proses</button>
+          <button onclick="filterTopics('selesai')" id="filter-selesai"
+            class="filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer">Selesai</button>
+        </div>
+        <p class="text-xs text-gray-400" id="filter-count">Menunjukkan semua topik</p>
+      </div>
+
+      <!-- Topics List -->
+      <div id="topics-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // =====================
+    // DATA — Topik Organizational Management
+    // =====================
+    const DEFAULT_TOPICS = [
+      { id: 1, chapter: "Bab 1", title: "Managers and Decision-Making", desc: "Konsep membuat keputusan, jenis keputusan, syarat, proses, dan teknik kumpulan", notes: '' },
+      { id: 2, chapter: "Bab 2", title: "Struktur Organisasi", desc: "Jenis-jenis struktur: fungsional, divisional, matriks", notes: '' },
+      { id: 3, chapter: "Bab 3", title: "Budaya Organisasi", desc: "Nilai, norma, dan kepercayaan dalam organisasi", notes: '' },
+      { id: 4, chapter: "Bab 4", title: "Kepimpinan (Leadership)", desc: "Teori kepimpinan: transformational, transaksional, servant", notes: '' },
+      { id: 5, chapter: "Bab 5", title: "Motivasi Pekerja", desc: "Teori Maslow, Herzberg, teori X dan Y", notes: '' },
+      { id: 6, chapter: "Bab 6", title: "Komunikasi Organisasi", desc: "Saluran komunikasi formal dan tidak formal", notes: '' },
+      { id: 7, chapter: "Bab 7", title: "Pengurusan Sumber Manusia (HRM)", desc: "Pengrekrutan, latihan, penilaian prestasi", notes: '' },
+      { id: 8, chapter: "Bab 8", title: "Perancangan Strategik", desc: "SWOT, PESTLE, proses perancangan strategik", notes: '' },
+      { id: 9, chapter: "Bab 9", title: "Pengurusan Perubahan", desc: "Model perubahan Lewin, Kotter's 8-step model", notes: '' },
+      { id: 10, chapter: "Bab 10", title: "Konflik dan Negosiasi", desc: "Jenis konflik, strategi penyelesaian, proses negosiasi", notes: '' },
+      { id: 11, chapter: "Bab 11", title: "Kerja Berpasukan (Teamwork)", desc: "Pembinaan pasukan, peranan ahli, dinamik kumpulan", notes: '' },
+      { id: 12, chapter: "Bab 12", title: "Etika dan Tanggungjawab Sosial", desc: "Etika perniagaan, CSR, tadbir urus korporat", notes: '' },
+    ];
+
+    // =====================
+    // NOTA KULIAH — Kandungan berstruktur dari PDF (DPB50213 Topic 1)
+    // =====================
+    const NOTA_KULIAH = {
+      1: [
+        {
+          heading: "1.0  Definisi Decision-Making dalam Organisasi",
+          points: [
+            "Proses mengenal pasti masalah atau peluang, membangunkan alternatif, menilai pilihan, dan memilih tindakan terbaik untuk mencapai matlamat organisasi.",
+            "Merupakan proses komunikatif dan sosial yang berlaku dalam interaksi — dibentuk oleh peranan, jangkaan, dan norma institusi.",
+            "Melibatkan proses individu dan berkumpulan, dipengaruhi oleh struktur, budaya, matlamat, dan maklumat yang tersedia.",
+            "Dibuat oleh tiga peringkat pengurusan: top-level, middle managers, dan first-line managers.",
+            "Keberkesanan keputusan dinilai berdasarkan kualiti objektif dan penerimaan oleh mereka yang membuat keputusan.",
+            "Decision-making involves: (1) Mengenal pasti situasi yang memerlukan tindakan, (2) Memilih satu pilihan daripada beberapa alternatif, (3) Bertanggungjawab ke atas keputusan yang dibuat.",
+            "Ciri utama: proses berterusan, menggunakan pemikiran rasional dan pertimbangan, terpakai kepada masalah dan peluang."
+          ]
+        },
+        {
+          heading: "2.0  Jenis-Jenis Keputusan",
+          points: [
+            "STRUCTURED PROBLEMS & PROGRAMMED DECISIONS — masalah rutin, berulang, dan jelas; mengikut prosedur atau peraturan tetap; ada penyelesaian piawai dalam SOP; dikendalikan oleh pengurus peringkat bawah/operasi; risiko rendah; contoh: pengeluaran slip gaji bulanan, pemesanan semula bahan mentah.",
+            "UNSTRUCTURED PROBLEMS & NON-PROGRAMMED DECISIONS — masalah unik, kompleks, atau baru; tiada penyelesaian pra-tetap; memerlukan kreativiti, pemikiran kritis, dan perancangan strategik; biasanya dikendalikan oleh pengurus peringkat atasan; risiko tinggi dan ketidakpastian tinggi; contoh: bertindak balas kepada krisis ekonomi, melabur dalam teknologi baru.",
+            "Perbandingan: Structured → maklumat lengkap, hasil boleh diramalkan, masa keputusan singkat. Unstructured → maklumat terhad, hasil sukar diramalkan, masa keputusan lebih lama."
+          ]
+        },
+        {
+          heading: "3.0  Syarat Membuat Keputusan",
+          points: [
+            "CERTAINTY (Kepastian) — semua maklumat tersedia sepenuhnya; hasil setiap pilihan diketahui dan boleh diramalkan; risiko sangat rendah; keputusan mudah dan terus; contoh: pemesanan semula produk dengan sejarah jualan yang konsisten.",
+            "RISK (Risiko) — hanya sebahagian maklumat diketahui; keputusan tidak pasti tetapi kebarangkalian boleh dikira; pengurus menggunakan analisis risiko atau ramalan kebarangkalian; risiko sederhana; contoh: melabur dalam produk baru yang menunjukkan potensi tetapi belum diuji.",
+            "UNCERTAINTY (Ketidakpastian) — sedikit atau tiada maklumat tersedia; hasil tidak boleh diramalkan; risiko tinggi; pengurus bergantung kepada intuisi, pengalaman lepas, atau andaian; contoh: memasuki pasaran antarabangsa yang baru di mana syarikat tiada pengalaman.",
+            "Perbandingan: Certainty (maklumat lengkap, risiko rendah) → Risk (maklumat separa, risiko sederhana) → Uncertainty (maklumat terhad, risiko tinggi).",
+            "Kepentingan memahami syarat keputusan: pilih pendekatan yang sesuai, urus risiko dengan berkesan, gunakan alat analitik yang tepat, tingkatkan kualiti keputusan."
+          ]
+        },
+        {
+          heading: "4.0  Proses Membuat Keputusan dalam Organisasi",
+          points: [
+            "Langkah 1 — KENAL PASTI MASALAH: Bezakan situasi semasa dengan situasi yang dikehendaki; kenal pasti punca akar masalah; bezakan simptom dengan masalah sebenar. Contoh: jualan menurun tiga bulan — masalah mungkin pemasaran yang lemah atau isu produk.",
+            "Langkah 2 — BENTUK ALTERNATIF: Kembangkan beberapa penyelesaian yang mungkin; galakkan kreativiti dan pemikiran terbuka; melalui sumbangsaran, rujuk pakar, semak pengalaman lepas, dan jalankan penyelidikan. Contoh: lancarkan kempen pemasaran baru, tawarkan promosi, atau reka bentuk semula produk.",
+            "Langkah 3 — ANALISIS ALTERNATIF: Nilai kebaikan dan keburukan setiap pilihan berdasarkan kos, manfaat, kebolehlaksanaan, risiko, dan keselarasan dengan matlamat organisasi. Contoh: kempen pemasaran cepat tetapi mahal; reka bentuk semula produk mengambil masa tetapi kesan lebih lama.",
+            "Langkah 4 — PILIH ALTERNATIF TERBAIK: Pilih alternatif yang memaksimumkan manfaat, meminimumkan risiko, dan mengimbangi matlamat jangka pendek dan panjang. Contoh: pilih pilihan yang meningkatkan jualan dengan cepat dan sesuai dengan belanjawan semasa.",
+            "Langkah 5 — LAKSANA DAN NILAI: Komunikasikan keputusan dengan jelas; agihkan sumber; berikan tanggungjawab; pantau hasil; sesuaikan jika hasil tidak memuaskan. Contoh: mulakan kempen pemasaran, jejak jualan mingguan, kumpulkan maklum balas pelanggan."
+          ]
+        },
+        {
+          heading: "5.0  Teknik Keputusan Berkumpulan",
+          points: [
+            "BRAINSTORMING — jana sebanyak mungkin idea dalam masa singkat; ahli digalakkan berkongsi idea secara bebas tanpa kritikan; fokus pada kuantiti idea; idea boleh diperbaiki kemudian. Kelebihan: galakkan kreativiti, tingkatkan penyertaan, jana banyak alternatif. Kelemahan: ahli dominan mungkin mempengaruhi perbincangan, idea mungkin tidak praktikal.",
+            "NOMINAL GROUP TECHNIQUE (NGT) — ahli tulis idea secara senyap, kemudian kongsi, bincang, dan undi; pastikan penyertaan sama rata dan keputusan teratur serta berpriorititi. Ciri: bekerja secara bebas pada mulanya, perbincangan terhad semasa jana idea, idea dikongsi secara sistematik, proses undian/penarafan digunakan. Kelebihan: kurangkan dominasi, galakkan penyertaan sama rata. Kelemahan: kurang spontan, memakan masa.",
+            "DELPHI TECHNIQUE — kumpulkan pendapat pakar melalui beberapa pusingan soal selidik; peserta kekal tanpa nama dan tidak bersemuka; selepas setiap pusingan, respons dirumuskan dan dikongsi; konsensus dicapai secara beransur-ansur. Kelebihan: elak dominasi dan groupthink, respons jujur dan tidak berat sebelah, sesuai untuk keputusan strategik. Kelemahan: memakan masa, tiada perbincangan langsung.",
+            "ELECTRONIC MEETING — teknik moden menggunakan platform digital (Zoom, MS Teams, Google Meet); sesuai untuk pasukan jauh atau operasi global; menyokong kerjasama dalam talian dan perkongsian maklumat. Kelebihan: sesuai untuk pasukan remote, kurangkan kos perjalanan, kongsi maklumat dengan cepat. Kelemahan: memerlukan teknologi yang boleh dipercayai, masalah teknikal boleh mengganggu mesyuarat."
+          ]
+        },
+        {
+          heading: "6.0  Kelebihan & Kelemahan Keputusan Berkumpulan",
+          points: [
+            "KELEBIHAN: (1) Idea dan perspektif pelbagai — ahli membawa pelbagai latar belakang, pengalaman dan pengetahuan; (2) Tingkatkan penerimaan keputusan — penglibatan dalam membuat keputusan meningkatkan rasa pemilikan dan motivasi; (3) Kreativiti dan inovasi lebih tinggi — sumbangsaran dan dialog terbuka mencetuskan idea baru; (4) Penyelesaian masalah dan ketepatan lebih baik — pelbagai sudut pandang membantu mengenal pasti risiko dan alternatif.",
+            "KELEMAHAN: (1) Memakan masa — perbincangan dan mencapai konsensus mengambil masa lebih lama; (2) Risiko groupthink — keinginan untuk harmoni mungkin membawa kepada persetujuan tanpa analisis kritis; (3) Dominasi individu tertentu — sesetengah ahli mungkin mendominasi perbualan; (4) Konflik dan percanggahan pendapat — perbezaan pendapat boleh membawa kepada ketegangan dan mengurangkan kohesi kumpulan."
+          ]
+        }
+      ]
+    };
+
+    // =====================
+    // STATE
+    // =====================
+    let topics = [];
+    let dates = [];
+    let subjectInfo = {};
+    let currentFilter = 'all';
+
+    // =====================
+    // LOCALSTORAGE
+    // =====================
+    function loadData() {
+      topics = JSON.parse(localStorage.getItem('om_topics') || 'null');
+      if (!topics) {
+        topics = DEFAULT_TOPICS.map(t => ({ ...t, status: 'belum', notes: '' }));
+      } else {
+        // backward compatibility: ensure notes field exists on old data
+        topics = topics.map(t => ({ notes: '', ...t }));
+      }
+      dates = JSON.parse(localStorage.getItem('om_dates') || '[]');
+      subjectInfo = JSON.parse(localStorage.getItem('om_info') || JSON.stringify({
+        code: 'OM501', name: 'Organizational Management',
+        lecturer: '', semester: 'Semester 5', session: '2024/2025'
+      }));
+    }
+
+    function saveTopics() { localStorage.setItem('om_topics', JSON.stringify(topics)); }
+    function saveDates()  { localStorage.setItem('om_dates', JSON.stringify(dates)); }
+    function saveInfo()   {
+      subjectInfo.code     = document.getElementById('edit-code').value;
+      subjectInfo.name     = document.getElementById('edit-name').value;
+      subjectInfo.lecturer = document.getElementById('edit-lecturer').value;
+      subjectInfo.semester = document.getElementById('edit-semester').value;
+      subjectInfo.session  = document.getElementById('edit-session').value;
+      localStorage.setItem('om_info', JSON.stringify(subjectInfo));
+      toggleEditInfo();
+      renderInfo();
+    }
+
+    // =====================
+    // TAB NAVIGATION
+    // =====================
+    function showTab(name) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('tab-active'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.getElementById('tab-' + name).classList.add('fade-in');
+      document.getElementById('btn-' + name).classList.add('tab-active');
+    }
+
+    // =====================
+    // INFO PANEL
+    // =====================
+    function renderInfo() {
+      document.getElementById('view-code').textContent     = subjectInfo.code || '-';
+      document.getElementById('view-name').textContent     = subjectInfo.name || '-';
+      document.getElementById('view-lecturer').textContent = subjectInfo.lecturer || '-';
+      document.getElementById('view-semester').textContent = subjectInfo.semester || '-';
+      document.getElementById('view-session').textContent  = subjectInfo.session || '-';
+      document.getElementById('header-lecturer').textContent = subjectInfo.lecturer || 'Tiada pensyarah';
+    }
+
+    function toggleEditInfo() {
+      const view = document.getElementById('info-view');
+      const edit = document.getElementById('info-edit');
+      const btn  = document.getElementById('edit-btn');
+      if (edit.classList.contains('hidden')) {
+        document.getElementById('edit-code').value     = subjectInfo.code;
+        document.getElementById('edit-name').value     = subjectInfo.name;
+        document.getElementById('edit-lecturer').value = subjectInfo.lecturer;
+        document.getElementById('edit-semester').value = subjectInfo.semester;
+        document.getElementById('edit-session').value  = subjectInfo.session;
+        view.classList.add('hidden');
+        edit.classList.remove('hidden');
+        btn.textContent = '✕ Batal';
+      } else {
+        view.classList.remove('hidden');
+        edit.classList.add('hidden');
+        btn.innerHTML = '✏️ Edit';
+      }
+    }
+
+    // =====================
+    // PROGRESS
+    // =====================
+    function calcProgress() {
+      const total      = topics.length;
+      const done       = topics.filter(t => t.status === 'selesai').length;
+      const inProgress = topics.filter(t => t.status === 'proses').length;
+      const pct        = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { total, done, inProgress, pct };
+    }
+
+    function renderProgress() {
+      const { total, done, inProgress, pct } = calcProgress();
+      document.getElementById('progress-text').textContent   = pct + '%';
+      document.getElementById('header-progress').textContent = pct + '%';
+      document.getElementById('stat-total').textContent      = total;
+      document.getElementById('stat-done').textContent       = done;
+      document.getElementById('stat-inprogress').textContent = inProgress;
+
+      // Circular ring — circumference = 2 × π × 40 ≈ 251.2
+      const circumference = 251.2;
+      const offset = circumference * (1 - pct / 100);
+      const ring = document.getElementById('progress-ring-fill');
+      if (ring) ring.style.strokeDashoffset = offset;
+
+      // Change ring color based on progress
+      if (ring) {
+        if (pct === 100)    ring.style.stroke = '#86efac'; // green-300
+        else if (pct >= 50) ring.style.stroke = '#ffffff';
+        else if (pct >= 25) ring.style.stroke = '#fcd34d'; // amber-300
+        else                ring.style.stroke = '#fca5a5'; // red-300
+      }
+    }
+
+    // =====================
+    // SYLLABUS TRACKER
+    // =====================
+    const STATUS_CONFIG = {
+      belum:   { label: 'Belum Belajar', bg: 'bg-gray-100',   text: 'text-gray-500',  dot: 'bg-gray-400'   },
+      proses:  { label: 'Dalam Proses',  bg: 'bg-orange-100', text: 'text-orange-600', dot: 'bg-orange-400' },
+      selesai: { label: 'Selesai',       bg: 'bg-green-100',  text: 'text-green-700', dot: 'bg-green-500'  },
+    };
+
+    function renderTopics() {
+      const list = document.getElementById('topics-list');
+      const filtered = currentFilter === 'all' ? topics : topics.filter(t => t.status === currentFilter);
+
+      document.getElementById('filter-count').textContent =
+        currentFilter === 'all' ? `Menunjukkan semua topik (${topics.length})`
+        : `Menunjukkan ${filtered.length} daripada ${topics.length} topik`;
+
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-gray-400 text-sm">Tiada topik dalam kategori ini.</div>`;
+        return;
+      }
+
+      filtered.forEach(topic => {
+        const cfg = STATUS_CONFIG[topic.status];
+        const hasNotes = topic.notes && topic.notes.trim() !== '';
+        const strukturedNota = NOTA_KULIAH[topic.id];
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-gray-200 p-4 fade-in';
+        card.id = `card-${topic.id}`;
+
+        // Build nota panel content — structured for Bab 1, textarea for others
+        let notaPanelContent;
+        if (strukturedNota) {
+          const subtopikHTML = strukturedNota.map(subtopik => `
+            <div class="mb-4">
+              <p class="text-sm font-semibold text-blue-700 mb-1">📌 ${subtopik.heading}</p>
+              <ul class="list-disc pl-5 space-y-1">
+                ${subtopik.points.map(p => `<li class="text-sm text-gray-700 leading-relaxed">${p}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('');
+          notaPanelContent = `
+            <div class="bg-blue-50 rounded-lg px-4 py-3 mb-3 flex items-center justify-between gap-3">
+              <p class="text-xs text-blue-500 font-medium">📄 Nota Kuliah — DPB50213 Topic 1 (Read-only)</p>
+              <a href="nota/DPB50213_TOPIC 1.pdf" download="DPB50213_TOPIC1_Managers_and_Decision_Making.pdf"
+                class="shrink-0 text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 flex items-center gap-1">
+                ⬇️ Muat Turun PDF
+              </a>
+            </div>
+            <div class="max-h-80 overflow-y-auto pr-1">
+              ${subtopikHTML}
+            </div>
+            <div class="flex items-center gap-2 mt-3">
+              <button onclick="toggleNota(${topic.id})"
+                class="text-xs bg-gray-100 text-gray-600 px-4 py-1.5 rounded-lg hover:bg-gray-200 cursor-pointer">
+                Tutup
+              </button>
+            </div>
+          `;
+        } else {
+          notaPanelContent = `
+            <textarea id="nota-textarea-${topic.id}" rows="4"
+              class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 resize-y focus:outline-none focus:border-blue-400"
+              placeholder="Tulis nota ringkas untuk ${topic.chapter}...">${topic.notes || ''}</textarea>
+            <div class="flex items-center gap-2 mt-2">
+              <button onclick="saveNota(${topic.id})"
+                class="text-xs bg-blue-600 text-white px-4 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer">
+                Simpan Nota
+              </button>
+              <button onclick="toggleNota(${topic.id})"
+                class="text-xs bg-gray-100 text-gray-600 px-4 py-1.5 rounded-lg hover:bg-gray-200 cursor-pointer">
+                Tutup
+              </button>
+              <span id="nota-saved-${topic.id}" class="text-xs text-green-600 hidden">✅ Tersimpan</span>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full">${topic.chapter}</span>
+                <span class="flex items-center gap-1 text-xs ${cfg.text} ${cfg.bg} px-2 py-0.5 rounded-full">
+                  <span class="inline-block w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>${cfg.label}
+                </span>
+              </div>
+              <p class="font-semibold text-gray-800 text-sm">${topic.title}</p>
+              <p class="text-xs text-gray-400 mt-0.5 truncate">${topic.desc}</p>
+            </div>
+            <div class="flex gap-2 shrink-0 flex-wrap">
+              <button onclick="setStatus(${topic.id}, 'belum')"
+                class="status-btn text-xs px-3 py-1.5 rounded-lg border ${topic.status === 'belum' ? 'bg-gray-600 text-white border-gray-600' : 'bg-white text-gray-500 border-gray-300 hover:bg-gray-50'} cursor-pointer">
+                Belum
+              </button>
+              <button onclick="setStatus(${topic.id}, 'proses')"
+                class="status-btn text-xs px-3 py-1.5 rounded-lg border ${topic.status === 'proses' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-400 border-orange-300 hover:bg-orange-50'} cursor-pointer">
+                Proses
+              </button>
+              <button onclick="setStatus(${topic.id}, 'selesai')"
+                class="status-btn text-xs px-3 py-1.5 rounded-lg border ${topic.status === 'selesai' ? 'bg-green-600 text-white border-green-600' : 'bg-white text-green-500 border-green-300 hover:bg-green-50'} cursor-pointer">
+                ✓ Selesai
+              </button>
+              <button onclick="toggleNota(${topic.id})" id="nota-btn-${topic.id}"
+                class="status-btn text-xs px-3 py-1.5 rounded-lg border ${strukturedNota ? 'border-blue-300 bg-blue-100 text-blue-700 hover:bg-blue-200' : 'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100'} cursor-pointer flex items-center gap-1">
+                ${strukturedNota ? '📖 Nota Kuliah' : '📝 Nota' + (hasNotes ? ' <span class="inline-block w-2 h-2 rounded-full bg-blue-500 ml-0.5"></span>' : '')}
+              </button>
+            </div>
+          </div>
+          <div id="nota-panel-${topic.id}" class="hidden mt-3 pt-3 border-t border-gray-100">
+            ${notaPanelContent}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function toggleNota(id) {
+      const panel = document.getElementById(`nota-panel-${id}`);
+      const isHidden = panel.classList.contains('hidden');
+
+      // close all open panels first
+      document.querySelectorAll('[id^="nota-panel-"]').forEach(p => p.classList.add('hidden'));
+
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        // only focus textarea if it exists (non-structured nota panels)
+        const textarea = document.getElementById(`nota-textarea-${id}`);
+        if (textarea) textarea.focus();
+      }
+    }
+
+    function saveNota(id) {
+      const topic = topics.find(t => t.id === id);
+      if (!topic) return;
+      topic.notes = document.getElementById(`nota-textarea-${id}`).value;
+      saveTopics();
+
+      // update dot indicator on the Nota button without full re-render
+      const hasNotes = topic.notes.trim() !== '';
+      const btn = document.getElementById(`nota-btn-${id}`);
+      if (btn) {
+        btn.innerHTML = '📝 Nota' + (hasNotes ? ' <span class="inline-block w-2 h-2 rounded-full bg-blue-500 ml-0.5"></span>' : '');
+      }
+
+      // show saved feedback
+      const saved = document.getElementById(`nota-saved-${id}`);
+      if (saved) {
+        saved.classList.remove('hidden');
+        setTimeout(() => saved.classList.add('hidden'), 1500);
+      }
+    }
+
+    function setStatus(id, status) {
+      const topic = topics.find(t => t.id === id);
+      if (topic) { topic.status = status; saveTopics(); renderTopics(); renderProgress(); }
+    }
+
+    function filterTopics(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer';
+      });
+      document.getElementById('filter-' + filter).className =
+        'filter-btn text-xs px-3 py-1.5 rounded-full bg-blue-600 text-white cursor-pointer';
+      renderTopics();
+    }
+
+    // =====================
+    // DATES / COUNTDOWN
+    // =====================
+    const EVENT_ICONS = { exam: '📝', assignment: '📄', quiz: '🧠', presentation: '🎤', other: '📌' };
+
+    function renderDates() {
+      const list = document.getElementById('dates-list');
+      const noMsg = document.getElementById('no-dates-msg');
+
+      if (dates.length === 0) { noMsg.classList.remove('hidden'); list.innerHTML = ''; return; }
+      noMsg.classList.add('hidden');
+
+      const sorted = [...dates].sort((a, b) => new Date(a.date) - new Date(b.date));
+      list.innerHTML = '';
+
+      sorted.forEach((ev, idx) => {
+        const evDate  = new Date(ev.date + 'T00:00:00');
+        const today   = new Date(); today.setHours(0,0,0,0);
+        const diff    = Math.ceil((evDate - today) / (1000 * 60 * 60 * 24));
+        let countdown, countClass;
+        if (diff < 0)       { countdown = 'Sudah berlalu'; countClass = 'text-gray-400'; }
+        else if (diff === 0){ countdown = 'Hari ini! 🔔';   countClass = 'text-red-600 font-bold'; }
+        else if (diff <= 7) { countdown = `${diff} hari lagi`; countClass = 'text-orange-500 font-semibold'; }
+        else                { countdown = `${diff} hari lagi`; countClass = 'text-blue-500'; }
+
+        const borderColors = { exam: 'border-l-red-400', assignment: 'border-l-blue-400', quiz: 'border-l-purple-400', presentation: 'border-l-green-400', other: 'border-l-gray-400' };
+        const badgeColors  = { exam: 'bg-red-50 text-red-600', assignment: 'bg-blue-50 text-blue-600', quiz: 'bg-purple-50 text-purple-600', presentation: 'bg-green-50 text-green-600', other: 'bg-gray-100 text-gray-500' };
+        const borderCls = borderColors[ev.type] || 'border-l-gray-400';
+        const badgeCls  = badgeColors[ev.type]  || 'bg-gray-100 text-gray-500';
+
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-gray-100 border-l-4 ${borderCls} shadow-sm`;
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xl">${EVENT_ICONS[ev.type] || '📌'}</span>
+            <div>
+              <p class="font-semibold text-gray-800 text-sm">${ev.name}</p>
+              <p class="text-xs text-gray-400 mt-0.5">${evDate.toLocaleDateString('ms-MY', { weekday:'long', year:'numeric', month:'long', day:'numeric' })}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs px-2 py-1 rounded-full font-medium ${diff < 0 ? 'bg-gray-100 text-gray-400' : diff === 0 ? 'bg-red-100 text-red-600 font-bold' : diff <= 7 ? 'bg-orange-100 text-orange-600' : 'bg-blue-50 text-blue-500'}">${countdown}</span>
+            <button onclick="deleteDate(${idx})" class="text-gray-300 hover:text-red-400 cursor-pointer text-base leading-none ml-1">✕</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addDate() {
+      document.getElementById('add-date-form').classList.remove('hidden');
+      document.getElementById('new-event-name').focus();
+    }
+
+    function cancelAddDate() {
+      document.getElementById('add-date-form').classList.add('hidden');
+      document.getElementById('new-event-name').value = '';
+      document.getElementById('new-event-date').value = '';
+    }
+
+    function saveDate() {
+      const name = document.getElementById('new-event-name').value.trim();
+      const date = document.getElementById('new-event-date').value;
+      const type = document.getElementById('new-event-type').value;
+      if (!name || !date) { alert('Sila isi nama event dan tarikh.'); return; }
+      dates.push({ name, date, type });
+      saveDates();
+      cancelAddDate();
+      renderDates();
+    }
+
+    function deleteDate(idx) {
+      if (confirm('Padam tarikh ini?')) {
+        dates.splice(idx, 1);
+        saveDates();
+        renderDates();
+      }
+    }
+
+    // =====================
+    // INIT
+    // =====================
+    function init() {
+      loadData();
+      renderInfo();
+      renderProgress();
+      renderTopics();
+      renderDates();
+    }
+
+    init();
+  </script>
+
+</body>
+</html>
